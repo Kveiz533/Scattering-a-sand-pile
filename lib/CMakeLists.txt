@@ -1,0 +1,1 @@
+add_library(functions matrix.cpp matrix.h structure.h structure.cpp parsing.h parsing.cpp BMPfile.h BMPfile.cpp)
