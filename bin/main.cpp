@@ -28,11 +28,9 @@ int main(int argc, char** argv) {
         if (arg.freq != 0 && iter % arg.freq == 0 && iter_done) {
             CreateBMP(matrix, &matrix_cords, arg.output_file, cnt);
         }
-
         if (!iter_done) {
             --iter;
         }
-
         if (finished) {
             break;
         }
