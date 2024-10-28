@@ -1,31 +1,32 @@
 #include "matrix.h"
 #include "parsing.h"
-const size_t KBuffer_size = 40; 
+
+const size_t K_Buffer_Size = 40; 
+const int K_Aloc_Coef = 8;
 
 void AllocMatrix(uint64_t** &matrix, MatrixCords* matrix_cords) {
-    int aloc_coef = 8;
     int shift_x = 0;
     int shift_y = 0;
     int extra_shift_y = 0;
     int extra_shift_x = 0;
 
     if (matrix_cords->alloc_left) {
-        matrix_cords->cols += aloc_coef;
-        shift_x += aloc_coef;
-        matrix_cords->coeff_x += aloc_coef;
+        matrix_cords->cols += K_Aloc_Coef;
+        shift_x += K_Aloc_Coef;
+        matrix_cords->coeff_x += K_Aloc_Coef;
     } 
     if (matrix_cords->alloc_up) {
-        matrix_cords->rows += aloc_coef;
-        shift_y += aloc_coef;
-        matrix_cords->coeff_y += aloc_coef;
+        matrix_cords->rows += K_Aloc_Coef;
+        shift_y += K_Aloc_Coef;
+        matrix_cords->coeff_y += K_Aloc_Coef;
     } 
     if (matrix_cords->alloc_right) {
-        matrix_cords->cols += aloc_coef;
-        extra_shift_x += aloc_coef;
+        matrix_cords->cols += K_Aloc_Coef;
+        extra_shift_x += K_Aloc_Coef;
     } 
     if (matrix_cords->alloc_down) {
-        matrix_cords->rows += aloc_coef;
-        extra_shift_y += aloc_coef;
+        matrix_cords->rows += K_Aloc_Coef;
+        extra_shift_y += K_Aloc_Coef;
     } 
 
     uint64_t** new_matrix = new uint64_t*[matrix_cords->rows];
@@ -111,12 +112,12 @@ bool DoIteration(uint64_t** &matrix, MatrixCords* matrix_cords, Stack* black_sta
 }
 
 void FillMatrix(char* file, uint64_t** &matrix, MatrixCords* matrix_cords, Stack* black_stack) {
-    char buffer[KBuffer_size];
+    char buffer[K_Buffer_Size];
     std::ifstream input_file(file);
     LineArguments current_line; 
 
     while (input_file) {
-        input_file.getline(buffer, KBuffer_size);
+        input_file.getline(buffer, K_Buffer_Size);
         if (!input_file) {
             break;
         }
@@ -140,8 +141,8 @@ void FillMatrix(char* file, uint64_t** &matrix, MatrixCords* matrix_cords, Stack
     }
 }
 
-void Create(char* file, MatrixCords* matrix_cords) {
-    char buffer[KBuffer_size];
+void CreateMatrix(char* file, MatrixCords* matrix_cords) {
+    char buffer[K_Buffer_Size];
     std::ifstream input_file(file);
     if (!input_file) { 
         std::cerr << "Error!!! File does not exist!"; 
@@ -151,7 +152,7 @@ void Create(char* file, MatrixCords* matrix_cords) {
     LineArguments current_line; 
 
     while (input_file) {
-        input_file.getline(buffer, KBuffer_size);
+        input_file.getline(buffer, K_Buffer_Size);
         if (!input_file) {
             break;
         }
@@ -190,12 +191,8 @@ void MakeCorrectSize(uint64_t** &matrix, MatrixCords* matrix_cords) {
 
         matrix = new_matrix;
 
-        matrix_cords->alloc_down = false;
-        matrix_cords->alloc_left = false;
-        matrix_cords->alloc_right = false;
-        matrix_cords->alloc_up = false;
-        matrix_cords->min_y = 0;
-        matrix_cords->min_x = 0;
+        // matrix_cords->min_y = 0;
+        // matrix_cords->min_x = 0;
         matrix_cords->max_x = matrix_cords->cols - 1;
         matrix_cords->max_y = matrix_cords->rows - 1;
 

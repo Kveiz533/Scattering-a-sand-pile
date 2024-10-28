@@ -7,7 +7,7 @@ int main(int argc, char** argv) {
     Stack black_stack;
     MatrixCords matrix_cords;
     arg = ParseArguments(argc, argv);
-    Create(arg.input_file, &matrix_cords);
+    CreateMatrix(arg.input_file, &matrix_cords);
 
     uint64_t** matrix = new uint64_t*[matrix_cords.rows];
     for (int i = 0; i < matrix_cords.rows; i++) {
