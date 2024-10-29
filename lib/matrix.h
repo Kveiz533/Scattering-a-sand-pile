@@ -6,7 +6,7 @@ void FillMatrix(char* file, uint64_t** &matrix, MatrixCords* matrix_cords, Stack
 
 void AllocMatrix(uint64_t** &matrix, MatrixCords* matrix_cords);
 
-bool DoIteration(uint64_t** &matrix, MatrixCords* matrix_cords, Stack* black_stack, bool &iter_done);
+bool DoIteration(uint64_t** &matrix, MatrixCords* matrix_cords, Stack &black_stack);
 
 void CreateMatrix(char* file, MatrixCords* matrix_cords);
 

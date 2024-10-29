@@ -19,17 +19,13 @@ int main(int argc, char** argv) {
     MakeCorrectSize(matrix, &matrix_cords);
 
     bool finished = false;
-    bool iter_done = false;
     int cnt = 1;
-    
-    for (int iter = 1; iter <= arg.max_iter; iter++) {
-        finished = DoIteration(matrix, &matrix_cords, &black_stack, iter_done);
 
-        if (arg.freq != 0 && iter % arg.freq == 0 && iter_done) {
+    for (int iter = 1; iter <= arg.max_iter; iter++) {
+        finished = DoIteration(matrix, &matrix_cords, black_stack);
+        
+        if (arg.freq != 0 && iter % arg.freq == 0 && !finished) {
             CreateBMP(matrix, &matrix_cords, arg.output_file, cnt);
-        }
-        if (!iter_done) {
-            --iter;
         }
         if (finished) {
             break;
@@ -38,10 +34,7 @@ int main(int argc, char** argv) {
     }
 
     black_stack.del();
-
-    if (arg.freq == 0) {
-        CreateBMP(matrix, &matrix_cords, arg.output_file, cnt);
-    }
+    CreateBMP(matrix, &matrix_cords, arg.output_file, cnt);
 
     for (int i = 0; i < matrix_cords.rows; i++) {
         delete [] matrix[i];

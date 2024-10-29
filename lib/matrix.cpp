@@ -55,54 +55,58 @@ void AllocMatrix(uint64_t** &matrix, MatrixCords* matrix_cords) {
     matrix_cords->max_y = matrix_cords->rows - 1;
 }
 
-bool DoIteration(uint64_t** &matrix, MatrixCords* matrix_cords, Stack* black_stack, bool &iter_done) {
-    if (black_stack->head == NULL) {
+bool DoIteration(uint64_t** &matrix, MatrixCords* matrix_cords, Stack &black_stack) {
+    if (black_stack.head == NULL) {
         return true;
     } 
 
-    Node* temp = black_stack->head;
-    int16_t x = black_stack->head->coordinate_x + matrix_cords->coeff_x;
-    int16_t y = black_stack->head->coordinate_y + matrix_cords->coeff_y;
+    Stack new_black_stack;;
 
-    if (matrix[y][x] < 4) {
-        iter_done = false;
-        black_stack->pop();
-        return false;
+    while (black_stack.head != NULL) {        
+        int16_t x = black_stack.head->coordinate_x + matrix_cords->coeff_x;
+        int16_t y = black_stack.head->coordinate_y + matrix_cords->coeff_y;
+
+        if (matrix[y][x] >= 4) {
+            matrix[y + 1][x] += 1;
+            matrix[y - 1][x] += 1;
+            matrix[y][x + 1] += 1;
+            matrix[y][x - 1] += 1;
+            matrix[y][x] -= 4;
+        
+            if (y + 1 == matrix_cords->max_y) {
+                matrix_cords->alloc_down = true;
+            }
+            if (y - 1 == matrix_cords->min_y) {
+                matrix_cords->alloc_up = true;
+            }
+            if (x + 1 == matrix_cords->max_x) {
+                matrix_cords->alloc_right = true;
+            }
+            if (x - 1 == matrix_cords->min_x) {
+                matrix_cords->alloc_left = true;
+            }
+
+            if (matrix[y + 1][x] == 4){
+                new_black_stack.push(0, x - matrix_cords->coeff_x, y + 1 - matrix_cords->coeff_y);
+            }
+            if (matrix[y - 1][x] == 4){
+                new_black_stack.push(0, x - matrix_cords->coeff_x, y - 1 - matrix_cords->coeff_y);
+            }
+            if (matrix[y][x + 1] == 4){
+                new_black_stack.push(0, x + 1 - matrix_cords->coeff_x, y - matrix_cords->coeff_y);
+            }
+            if (matrix[y][x - 1] == 4){
+                new_black_stack.push(0, x - 1 - matrix_cords->coeff_x, y - matrix_cords->coeff_y);
+            }
+            if (matrix[y][x] >= 4){
+                new_black_stack.push(0, x - matrix_cords->coeff_x, y - matrix_cords->coeff_y);
+            }    
+
+        } 
+        black_stack.pop();
     }
 
-    temp->color -= 4;
-    iter_done = true;
-
-    matrix[y][x] -= 4;
-    matrix[y][x + 1] += 1;
-    matrix[y][x - 1] += 1;
-    matrix[y + 1][x] += 1;
-    matrix[y - 1][x] += 1;
-
-    if (matrix[y][x + 1] >= 4) {
-        black_stack->push(matrix[y][x + 1], x + 1 - matrix_cords->coeff_x, y - matrix_cords->coeff_y);
-        if (x + 1 == matrix_cords->max_x) {
-            matrix_cords->alloc_right = true;
-        }
-    }
-    if (matrix[y][x - 1] >= 4) {
-        black_stack->push(matrix[y][x - 1], x - 1 - matrix_cords->coeff_x, y - matrix_cords->coeff_y);
-        if (x - 1 == matrix_cords->min_x) {
-            matrix_cords->alloc_left = true;
-        }
-    }
-    if (matrix[y + 1][x] >= 4) {
-        black_stack->push(matrix[y + 1][x], x - matrix_cords->coeff_x, y + 1 - matrix_cords->coeff_y);
-        if (y + 1 == matrix_cords->max_y) {
-            matrix_cords->alloc_down = true;
-        }
-    }
-    if (matrix[y - 1][x] >= 4) {
-        black_stack->push(matrix[y - 1][x], x - matrix_cords->coeff_x, y - 1 - matrix_cords->coeff_y);
-        if (y - 1 == matrix_cords->min_y) {
-            matrix_cords->alloc_up = true;
-        }
-    }
+    black_stack = new_black_stack;
 
     if (matrix_cords->alloc_down || matrix_cords->alloc_up || matrix_cords->alloc_right || matrix_cords->alloc_left) {
         AllocMatrix(matrix, matrix_cords);
@@ -191,8 +195,6 @@ void MakeCorrectSize(uint64_t** &matrix, MatrixCords* matrix_cords) {
 
         matrix = new_matrix;
 
-        // matrix_cords->min_y = 0;
-        // matrix_cords->min_x = 0;
         matrix_cords->max_x = matrix_cords->cols - 1;
         matrix_cords->max_y = matrix_cords->rows - 1;
 
